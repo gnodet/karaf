@@ -235,6 +235,51 @@ public class Converters implements Converter
         {
             return read(((InputStream) target));
         }
+        if (level == INSPECT && target instanceof char[])
+        {
+            char[] a = (char[]) target;
+            int iMax = a.length - 1;
+            if (iMax == -1)
+                return "[]";
+            StringBuilder b = new StringBuilder();
+            b.append('[');
+            for (int i = 0; ; i++) {
+                char c = a[i];
+                switch (c) {
+                    case '\b':
+                        b.append("\\b");
+                        break;
+                    case '\f':
+                        b.append("\\f");
+                        break;
+                    case '\n':
+                        b.append("\\n");
+                        break;
+                    case '\r':
+                        b.append("\\r");
+                        break;
+                    case '\t':
+                        b.append("\\t");
+                        break;
+                    default:
+                        if (c < ' ' || (c >= '\u0080' && c < '\u00a0') || (c >= '\u2000' && c < '\u2100')) {
+                            String s = Integer.toHexString(c);
+                            b.append('\\');
+                            b.append('u');
+                            for (int j = s.length(); j < 4; j++) {
+                                b.append('0');
+                            }
+                            b.append(s);
+                        } else {
+                            b.append(c);
+                        }
+                        break;
+                }
+                if (i == iMax)
+                    return b.append(']').toString();
+                b.append(", ");
+            }
+        }
         if (level == LINE && target instanceof Bundle)
         {
             return print((Bundle) target);
